@@ -18,3 +18,4 @@
 - [Devotion editorial policy](devotion-editorial-policy.md) — preserve published history, never recycle specific lessons, and keep approved AI expansion bounded and independently reviewed.
 - [API generator compatibility](api-codegen-compatibility.md) — pin runtime targets; newer generator defaults can produce invalid Zod calls despite a successful bundle.
 - [Crusade invitation policy](crusade-invitation-policy.md) — keep cards private and registration-free; newsletter emails need explicit opt-in and stay separate from attendee photos and names.
+- [Vite HTML comment closing tag hazard](vite-html-comment-head-tag.md) — never put literal `</head>` or `</body>` inside HTML comments in index.html; Vite injects production bundles into the comment.
