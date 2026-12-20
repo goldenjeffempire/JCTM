@@ -49,6 +49,7 @@ import { GeoContentBanner } from "@/components/GeoContentBanner";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
 import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
+import { PayPalSingleButton } from "@/components/payments/PayPalPayment";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { toast } from "sonner";
 
@@ -2953,6 +2954,22 @@ function GivingBand() {
               Read Testimonies <ArrowRight className="h-4 w-4" />
             </motion.button>
           </Link>
+        </motion.div>
+
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+          className="mt-10 max-w-md mx-auto rounded-2xl border border-white/15 bg-white/95 text-[#003366] px-6 py-5 text-center shadow-xl"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#0070BA] mb-1">
+            International USD Giving
+          </p>
+          <p className="text-sm font-semibold text-[#003366] mb-3">
+            Donate with PayPal — Support Our Ministry
+          </p>
+          <PayPalSingleButton />
         </motion.div>
       </div>
     </section>

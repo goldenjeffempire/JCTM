@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
+import { PayPalSingleButton } from "@/components/payments/PayPalPayment";
 import { motion } from "framer-motion";
 import {
   Star,
@@ -434,6 +435,20 @@ export default function Partner() {
               </p>
             </form>
           )}
+
+          {/* Direct PayPal USD Support Option */}
+          <div className="mt-10 rounded-2xl border border-[#0070BA]/25 bg-card p-6 sm:p-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#0070BA] mb-2">
+              International USD Contributions
+            </p>
+            <h3 className="text-xl font-serif font-bold text-primary mb-2">
+              Support Our Ministry with PayPal
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto mb-5">
+              Make a direct USD ministry contribution right now through PayPal&apos;s official hosted checkout.
+            </p>
+            <PayPalSingleButton />
+          </div>
         </div>
       </section>
     </Layout>

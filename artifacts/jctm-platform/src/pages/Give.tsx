@@ -10,6 +10,7 @@ import { Heart, Shield, Star, CheckCircle, Globe, Copy, Check } from "lucide-rea
 import { toast } from "sonner";
 import { useGeo } from "@/contexts/GeoContext";
 import { TempleAppCTAStrip } from "@/components/TempleAppCTAStrip";
+import { PayPalDonationCard } from "@/components/payments/PayPalPayment";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -153,7 +154,7 @@ export default function Give() {
                 "name": "How can I give to JCTM online?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "You can give to Jesus Christ Temple Ministry (JCTM) online at jctm.org.ng/give. We accept Naira (NGN) payments via Paystack and US Dollar (USD) payments via Stripe. You can give tithes, offerings, or missions support to fund Temple TV broadcasts and the Correction Mandate outreach."
+                  "text": "You can give to Jesus Christ Temple Ministry (JCTM) online at jctm.org.ng/give. We accept Naira (NGN) payments via Paystack and US Dollar (USD) payments via PayPal and Stripe, as well as direct bank transfers. You can give tithes, offerings, or missions support to fund Temple TV broadcasts and the Correction Mandate outreach."
                 }
               },
               {
@@ -260,6 +261,8 @@ export default function Give() {
                 </div>
               </form>
             </div>
+
+            <PayPalDonationCard className="mt-6" />
           </div>
 
           <div className="lg:col-span-2 space-y-4">
