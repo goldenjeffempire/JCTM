@@ -43,7 +43,7 @@ describe("PayPal payment integration", () => {
     expect(form?.getAttribute("method")).toBe("post");
     expect(form?.getAttribute("target")).toBe("_blank");
 
-    const submit = screen.getByRole("button", { name: "Buy Now" });
+    const submit = screen.getByRole("button", { name: "Pay Now" });
     expect(submit).toHaveClass("pp-UEH6G4E54WA4L");
     expect(submit).toHaveAttribute("type", "submit");
 
@@ -92,7 +92,7 @@ describe("PayPal payment integration", () => {
   it("renders the full PayPalDonationCard with both stacked buttons and single hosted payment button", () => {
     render(<PayPalDonationCard />);
     expect(screen.getByText("Donate with PayPal (USD)")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy Now" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay Now" })).toBeInTheDocument();
     expect(
       document.querySelector('[data-paypal-widget="stacked-buttons"]'),
     ).not.toBeNull();

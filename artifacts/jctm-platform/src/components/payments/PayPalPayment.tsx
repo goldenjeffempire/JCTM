@@ -228,7 +228,7 @@ export function PayPalSingleButton({
         <input
           className="pp-UEH6G4E54WA4L"
           type="submit"
-          value="Buy Now"
+          value="Pay Now"
         />
 
         <img
