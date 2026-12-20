@@ -85,6 +85,8 @@ app.use(
           "'unsafe-inline'",          // Required by Adsterra and inline scripts
           "'unsafe-eval'",            // Required by third-party ad creatives
           "https:",                   // Allows Adsterra loader & rotating creative CDNs (bauval.org, abscloud.org, etc.)
+          "blob:",                    // Required by Adsterra Social Bar / Popunder dynamic script loaders
+          "data:",
           "https://bauval.org",
           "https://abscloud.org",
           "https://araplhn.org",
@@ -99,6 +101,8 @@ app.use(
           "'self'",
           "'unsafe-inline'",          // Tailwind, Radix & Adsterra Social Bar inject inline styles
           "https:",
+          "blob:",
+          "data:",
           "https://fonts.googleapis.com",
         ],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "https:", "data:"],
@@ -108,19 +112,29 @@ app.use(
           "blob:",
           "https:",                   // Allows YouTube thumbnails and Adsterra Social Bar creatives
         ],
-        // Allow YouTube player iframes + Adsterra creative iframes
+        // Allow YouTube player iframes + Adsterra Social Bar / Popunder iframes
         frameSrc: [
           "'self'",
           "https:",
+          "blob:",
+          "data:",
           "https://www.youtube.com",
           "https://youtube.com",
           "https://bauval.org",
           "https://abscloud.org",
           "https://araplhn.org",
         ],
+        childSrc: [
+          "'self'",
+          "https:",
+          "blob:",
+          "data:",
+        ],
         connectSrc: [
           "'self'",
           "https:",                   // Allows Adsterra ad-serving beacons, YouTube, and GA4
+          "blob:",
+          "data:",
           "https://bauval.org",
           "https://abscloud.org",
           "https://araplhn.org",
@@ -138,14 +152,15 @@ app.use(
         mediaSrc: [
           "'self'",
           "blob:",
+          "data:",
           "https:",
           "https://*.googlevideo.com",
           "https://www.youtube.com",
         ],
-        workerSrc: ["'self'", "blob:"],
+        workerSrc: ["'self'", "blob:", "data:", "https:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"],
+        formAction: ["'self'", "https:"],
         frameAncestors: ["'self'"],
         upgradeInsecureRequests: [],
       },
