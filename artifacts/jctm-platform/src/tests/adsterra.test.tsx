@@ -46,6 +46,14 @@ describe("Adsterra advertising integration", () => {
     expect(bodyCloseMatch).not.toBeNull();
   });
 
+  it("never places </head> or </body> inside HTML comments (prevents Vite bundle comment-out)", () => {
+    const comments = indexHtml.match(/<!--[\s\S]*?-->/g) ?? [];
+    for (const comment of comments) {
+      expect(comment).not.toMatch(/<\/head>/i);
+      expect(comment).not.toMatch(/<\/body>/i);
+    }
+  });
+
   it("removes Google AdSense scripts and verification meta tags from index.html", () => {
     expect(indexHtml).not.toContain("pagead2.googlesyndication.com");
     expect(indexHtml).not.toContain("google-adsense-account");
