@@ -16,7 +16,7 @@ const SECTIONS = [
 
 • **Analytics Cookies:** Used to understand how visitors interact with our platform — which pages are visited most, how long sessions last, and where traffic originates. This helps us improve the platform. These cookies do not identify you personally.
 
-• **Advertising Cookies:** Served through Google AdSense (Publisher ID: ca-pub-6817509745706083). These cookies allow Google to serve ads that may be relevant to your interests based on your browsing history. Revenue from these ads supports JCTM's Temple TV broadcasts and digital ministry operations.
+• **Advertising Cookies:** Served through Adsterra and its advertising partners to deliver and measure advertisements (including Social Bar, Popunder, and sponsored Smartlinks). Revenue from these ads supports JCTM's Temple TV broadcasts and digital ministry operations.
 
 • **Preference Cookies:** Store your preferences such as language selection, cookie consent choices, and notification settings between sessions.`,
   },
@@ -24,7 +24,7 @@ const SECTIONS = [
     title: "3. Third-Party Cookies",
     content: `Some features of the JCTM Digital Sanctuary involve third-party services that may set their own cookies:
 
-• **Google AdSense & DoubleClick:** Advertising cookies from Google used to serve personalised ads. Learn more at https://policies.google.com/technologies/ads.
+• **Adsterra:** Advertising scripts and cookies used to deliver and measure Social Bar, Popunder, and sponsored partner link placements.
 • **YouTube:** When you view embedded YouTube videos (Temple TV content), YouTube may set cookies to measure playback, engagement, and preferences.
 • **Paystack & Stripe:** Payment processing cookies that help facilitate secure online giving transactions.
 • **Google Fonts:** Cookies may be set when loading web fonts from Google's servers.
@@ -59,7 +59,7 @@ When you accept advertising cookies, consent signals are updated to "granted" an
 • **Session cookies:** Expire when you close your browser.
 • **Consent preference cookies:** Stored for 12 months so you don't need to re-confirm your choice on every visit.
 • **Member authentication tokens:** Valid for your session; refreshed upon login.
-• **Google AdSense cookies:** Vary by cookie type; typically 13 months. See Google's cookie policy for details.
+• **Advertising partner cookies:** Vary by provider and cookie type. You can clear or block third-party cookies in your browser settings at any time.
 • **Visitor analytics cookies:** Stored for up to 30 days.`,
   },
   {

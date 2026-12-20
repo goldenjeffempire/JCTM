@@ -74,91 +74,59 @@ app.use(
 
 app.use(
   helmet({
-    // CSP: allow YouTube embeds + Google AdSense + webfonts while blocking
-    // everything else. 'unsafe-inline' for scripts is required by AdSense.
+    // CSP: allow YouTube embeds, webfonts, and Adsterra advertising units
+    // (Popunder, Social Bar, and rotating third-party ad creative CDNs) while
+    // keeping object/base/form restrictions locked to 'self'.
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: [
           "'self'",
-          "'unsafe-inline'",          // Required by Google AdSense
-          "'unsafe-eval'",            // Required by some AdSense creatives
+          "'unsafe-inline'",          // Required by Adsterra and inline scripts
+          "'unsafe-eval'",            // Required by third-party ad creatives
+          "https:",                   // Allows Adsterra loader & rotating creative CDNs (bauval.org, abscloud.org, etc.)
+          "https://bauval.org",
+          "https://abscloud.org",
+          "https://araplhn.org",
           "https://www.youtube.com",
           "https://s.ytimg.com",
-          "https://pagead2.googlesyndication.com",
-          "https://*.googlesyndication.com",
-          "https://partner.googleadservices.com",
-          "https://adservice.google.com",
-          "https://tpc.googlesyndication.com",
-          "https://googleads.g.doubleclick.net",
-          "https://*.adtrafficquality.google",
-          "https://www.googletagservices.com",
           "https://accounts.google.com",
           "https://cdn.onesignal.com",
-          // Auto Ads — Google may load scripts from any *.google.com subdomain
-          "https://*.google.com",
-          "https://fundingchoicesmessages.google.com",
-          // Google Analytics 4 / Google Tag Manager
           "https://www.googletagmanager.com",
           "https://www.google-analytics.com",
         ],
         styleSrc: [
           "'self'",
-          "'unsafe-inline'",          // Tailwind & Radix inject inline styles
+          "'unsafe-inline'",          // Tailwind, Radix & Adsterra Social Bar inject inline styles
+          "https:",
           "https://fonts.googleapis.com",
         ],
-        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "https:", "data:"],
         imgSrc: [
           "'self'",
           "data:",
           "blob:",
-          "https://i.ytimg.com",
-          "https://*.ytimg.com",
-          "https://img.youtube.com",
-          "https://yt3.ggpht.com",
-          "https://yt3.googleusercontent.com",
-          "https://*.googlesyndication.com",
-          "https://*.doubleclick.net",
-          "https://*.adtrafficquality.google",
-          "https://lh3.googleusercontent.com",
-          "https://www.google.com",
-          "https://www.gstatic.com",
+          "https:",                   // Allows YouTube thumbnails and Adsterra Social Bar creatives
         ],
-        // Allow YouTube player iframes + AdSense iframes
-        // *.google.com covers auto-ads iframes (vary by campaign/format)
+        // Allow YouTube player iframes + Adsterra creative iframes
         frameSrc: [
+          "'self'",
+          "https:",
           "https://www.youtube.com",
           "https://youtube.com",
-          "https://tpc.googlesyndication.com",
-          "https://*.googlesyndication.com",
-          "https://googleads.g.doubleclick.net",
-          "https://bid.g.doubleclick.net",
-          "https://*.doubleclick.net",
-          "https://*.adtrafficquality.google",
-          "https://www.google.com",
-          "https://*.google.com",
-          "https://fundingchoicesmessages.google.com",
+          "https://bauval.org",
+          "https://abscloud.org",
+          "https://araplhn.org",
         ],
         connectSrc: [
           "'self'",
+          "https:",                   // Allows Adsterra ad-serving beacons, YouTube, and GA4
+          "https://bauval.org",
+          "https://abscloud.org",
+          "https://araplhn.org",
           "https://www.youtube.com",
           "https://youtube.com",
           "https://*.googlevideo.com",
-          "https://pagead2.googlesyndication.com",
-          "https://*.googlesyndication.com",
-          "https://adservice.google.com",
-          "https://*.adtrafficquality.google",
-          "https://securepubads.g.doubleclick.net",
-          "https://googleads.g.doubleclick.net",
-          "https://*.doubleclick.net",
-          "https://www.google.com",
-          "https://*.google.com",
-          "https://www.googletagservices.com",
-          "https://accounts.google.com",
-          "https://csi.gstatic.com",
-          "https://www.gstatic.com",
-          "https://fundingchoicesmessages.google.com",
-          // Google Analytics 4 beacon + collect endpoints
           "https://www.google-analytics.com",
           "https://analytics.google.com",
           "https://www.googletagmanager.com",
@@ -170,6 +138,7 @@ app.use(
         mediaSrc: [
           "'self'",
           "blob:",
+          "https:",
           "https://*.googlevideo.com",
           "https://www.youtube.com",
         ],
@@ -177,30 +146,15 @@ app.use(
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
-        // AdSense publisher tools preview pages in Google-origin iframes.
-        // Restricting to 'self' only blocks that preview, which interferes
-        // with the authorization/review workflow. Allow all Google origins.
-        frameAncestors: [
-          "'self'",
-          "https://www.google.com",
-          "https://*.google.com",
-          "https://googleads.g.doubleclick.net",
-          "https://*.doubleclick.net",
-        ],
+        frameAncestors: ["'self'"],
         upgradeInsecureRequests: [],
       },
     },
-    // COOP 'same-origin' (Helmet default) breaks AdSense cross-window messaging,
-    // popup ad interactions, and Google's publisher authorization verification
-    // flow — all of which rely on cross-origin window.opener / postMessage.
-    // Setting to false removes the header entirely, restoring default browser
-    // behaviour which Google's ad stack requires.
+    // COOP 'same-origin' (Helmet default) breaks cross-window messaging and
+    // Popunder/new-tab ad interactions that rely on window.opener / postMessage.
     crossOriginOpenerPolicy: false,
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" },
-    // CSP frame-ancestors above is the authoritative allowlist. Helmet's
-    // legacy X-Frame-Options: SAMEORIGIN would contradict the Google origins
-    // needed by AdSense publisher review and authorization tools.
     xFrameOptions: false,
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     strictTransportSecurity: {

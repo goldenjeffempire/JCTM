@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { AdSlot, ADSENSE_SLOTS, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 import { SEO } from "@/components/SEO";
 import DevotionEmailSubscribe from "@/components/DevotionEmailSubscribe";
 import { format } from "date-fns";
@@ -391,12 +392,7 @@ export default function Devotion() {
           </section>
         )}
 
-        <AdSlot
-          slot={ADSENSE_SLOTS.devotionPage}
-          minHeight={100}
-          format="horizontal"
-          className="mt-12"
-        />
+        <AdsterraSmartlink variant="card" className="mt-12" />
       </article>
     </Layout>
   );

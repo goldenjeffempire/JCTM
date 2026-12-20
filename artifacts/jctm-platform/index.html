@@ -4,11 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
 
-    <!-- Google AdSense site ownership verification -->
-    <meta name="google-adsense-account" content="ca-pub-6817509745706083" />
-
-    <!-- Google Consent Mode v2 — MUST appear before any Google tag/AdSense script -->
-    <!-- All signals denied by default until the user makes an explicit choice      -->
+    <!-- Google Consent Mode v2 — default signals for analytics until user choice -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { window.dataLayer.push(arguments); }
@@ -20,10 +16,6 @@
         'wait_for_update':    2000
       });
     </script>
-
-    <!-- Google AdSense Auto Ads — loaded after consent defaults are set -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6817509745706083"
-         crossorigin="anonymous"></script>
 
     <!-- ── Primary SEO ───────────────────────────────────────────────────── -->
     <title>Jesus Christ Temple Ministry (JCTM) | Official Digital Sanctuary</title>
@@ -126,17 +118,10 @@
     <link rel="dns-prefetch"  href="https://www.googleapis.com" />
     <link rel="dns-prefetch"  href="https://googlevideo.com" />
     <link rel="dns-prefetch"  href="https://s.ytimg.com" />
-    <!-- AdSense network — preconnect to all origins used by auto-ads and display ads -->
-    <link rel="preconnect"    href="https://pagead2.googlesyndication.com" crossorigin />
-    <link rel="preconnect"    href="https://tpc.googlesyndication.com" crossorigin />
-    <link rel="preconnect"    href="https://securepubads.g.doubleclick.net" crossorigin />
-    <link rel="preconnect"    href="https://adservice.google.com" crossorigin />
-    <link rel="dns-prefetch"  href="https://pagead2.googlesyndication.com" />
-    <link rel="dns-prefetch"  href="https://googleads.g.doubleclick.net" />
-    <link rel="dns-prefetch"  href="https://adservice.google.com" />
-    <link rel="dns-prefetch"  href="https://tpc.googlesyndication.com" />
-    <link rel="dns-prefetch"  href="https://securepubads.g.doubleclick.net" />
-    <link rel="dns-prefetch"  href="https://fundingchoicesmessages.google.com" />
+    <!-- Adsterra network preconnect / dns-prefetch -->
+    <link rel="dns-prefetch"  href="https://abscloud.org" />
+    <link rel="dns-prefetch"  href="https://bauval.org" />
+    <link rel="dns-prefetch"  href="https://araplhn.org" />
     <!-- Sitemap discovery — lets crawlers find the sitemap without waiting for robots.txt -->
     <link rel="sitemap" type="application/xml" title="JCTM Sitemap" href="/sitemap-index.xml" />
 
@@ -510,13 +495,13 @@
     }
     </script>
 
+    <!-- Adsterra Popunder — single instance per page, immediately before </head> -->
+    <script data-cfasync="false" src="https://abscloud.org/1/6c0f95d6c32be19eff29b767e1de1724"></script>
   </head>
   <body>
     <!-- ─── Non-JS / Bot Fallback Content ────────────────────────────────────
-         AdsBot-Google and Mediapartners-Google may crawl without executing JS.
-         This noscript block ensures they see real, meaningful page content and
-         confirms that the AdSense publisher script is properly embedded —
-         both requirements for AdSense site authorization and ad serving.
+         Provides real, meaningful ministry content for crawlers and browsers
+         without JavaScript enabled.
     ──────────────────────────────────────────────────────────────────────── -->
     <noscript>
       <div style="font-family:Georgia,serif;max-width:900px;margin:0 auto;padding:2rem;color:#003366;line-height:1.7">
@@ -593,5 +578,7 @@
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Adsterra Social Bar — single instance per page, immediately before </body> -->
+    <script data-cfasync="false" src="https://bauval.org/14/c47163d0284c0f028eede3e855879c14"></script>
   </body>
 </html>

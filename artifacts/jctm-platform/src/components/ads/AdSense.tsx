@@ -23,11 +23,10 @@ const clientId = rawClientId.startsWith("ca-pub-")
     ? `ca-pub-${rawClientId}`
     : PUBLISHER_ID;
 
-const hasValidClient = /^ca-pub-\d+$/.test(clientId);
-const enabledInCurrentEnvironment =
-  import.meta.env.PROD || import.meta.env.VITE_ADSENSE_ENABLE === "true";
-
-export const ADSENSE_ENABLED = hasValidClient && enabledInCurrentEnvironment;
+// Google AdSense is disabled because the site uses Adsterra-only advertising
+// (Popunder, Social Bar, and Smartlink). Keeping this constant false ensures no
+// AdSense scripts or <ins class="adsbygoogle"> slots are injected or pushed.
+export const ADSENSE_ENABLED = false;
 export const ADSENSE_CLIENT_ID = clientId;
 
 // ─── Ad Slot Registry ─────────────────────────────────────────────────────────
@@ -187,12 +186,10 @@ export function useAdPageTracker(page: string, adSlotsInView: number) {
 // client ID will cause "TagError" errors and break auto-ads entirely.
 let scriptInjected = false;
 function ensureAdSenseScript() {
-  if (scriptInjected) return;
+  if (!ADSENSE_ENABLED || scriptInjected) return;
   if (typeof document === "undefined") return;
-  // Detect any pagead2 script — publisher ID may differ between env vars and index.html
   const existing = document.querySelector("script[src*='pagead2.googlesyndication.com']");
   if (existing) { scriptInjected = true; return; }
-  // Fallback injection (only fires if index.html script tag is somehow missing)
   const script = document.createElement("script");
   script.async = true;
   script.crossOrigin = "anonymous";

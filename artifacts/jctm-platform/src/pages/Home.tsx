@@ -47,6 +47,7 @@ import { GlobalAltar } from "@/components/GlobalAltar";
 import { GeoServiceTimes } from "@/components/GeoServiceTimes";
 import { GeoContentBanner } from "@/components/GeoContentBanner";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { toast } from "sonner";
 
@@ -4334,7 +4335,7 @@ export default function Home() {
       <DailyDevotionSection />
       <BentoGrid />
       <div className="container mx-auto px-4 py-8">
-        <AdSlot slot={ADSENSE_SLOTS.homeMid} minHeight={250} className="mx-auto max-w-4xl" />
+        <AdsterraSmartlink variant="card" className="mx-auto max-w-4xl" />
       </div>
       <TestimoniesMarquee />
       <ProphetSection />

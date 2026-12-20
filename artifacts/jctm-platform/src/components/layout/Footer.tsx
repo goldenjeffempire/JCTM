@@ -4,6 +4,7 @@ import { Facebook, Youtube, Mail, Video, SlidersHorizontal } from "lucide-react"
 import { ChurchAddressBlock } from "@/components/ChurchAddressBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CcpaDoNotSellLink } from "@/components/ads/CookieConsent";
+import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 
 const SOCIAL = [
   {
@@ -216,8 +217,13 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Sponsored partner link — clearly labeled, never replaces ministry navigation */}
+        <div className="mt-10">
+          <AdsterraSmartlink variant="compact" />
+        </div>
+
         {/* Bottom bar */}
-        <div className="mt-14 pt-6 border-t border-border/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} Jesus Christ Temple Ministry. {t("All rights reserved.")}
           </p>

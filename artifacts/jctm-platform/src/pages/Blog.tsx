@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const PAGE_SIZE = 12;
@@ -429,7 +430,7 @@ export default function Blog() {
           </section>
         )}
 
-        <AdSlot slot={ADSENSE_SLOTS.blogFeed} minHeight={120} className="mx-auto max-w-5xl mb-8" lazy={false} />
+        <AdsterraSmartlink variant="card" className="mx-auto max-w-5xl mb-8" />
 
         {/* ── Two-column layout: Main feed + Trending sidebar ───────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">

@@ -253,8 +253,8 @@ export function CookieConsent() {
                       Your Privacy &amp; Cookie Preferences
                     </h2>
                     <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-                      We use cookies and similar technologies to operate this website, serve personalised ads through{" "}
-                      <strong className="text-foreground">Google AdSense</strong>, and understand how visitors engage with
+                      We use cookies and similar technologies to operate this website, display ads through{" "}
+                      <strong className="text-foreground">Adsterra</strong>, and understand how visitors engage with
                       our content. You choose what you allow — your selection is saved and can be changed at any time.{" "}
                       <Link
                         href="/privacy"
@@ -295,7 +295,7 @@ export function CookieConsent() {
                     <Megaphone className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">Advertising</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Google AdSense personalised ads that help fund this ministry.</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Adsterra advertising that helps fund this ministry.</p>
                     </div>
                   </div>
                 </div>
@@ -337,7 +337,7 @@ export function CookieConsent() {
                             <Megaphone className="h-4 w-4 text-amber-500" />
                             <div>
                               <p className="text-sm font-semibold text-foreground">Advertising Cookies</p>
-                              <p className="text-xs text-muted-foreground">Google AdSense uses these to serve ads relevant to you. Revenue supports this ministry.</p>
+                              <p className="text-xs text-muted-foreground">Adsterra uses these to serve and measure ads. Revenue supports this ministry.</p>
                             </div>
                           </div>
                           <Toggle checked={advertising} onChange={setAdvertising} />
