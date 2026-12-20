@@ -117,7 +117,7 @@ describe("Adsterra advertising integration", () => {
     }
   });
 
-  it("isolates multiple banners on the same page without global atOptions collisions", () => {
+  it("serializes multiple banners on the real document without atOptions collisions", async () => {
     render(
       <>
         <AdsterraBanner unit="banner728x90" placementId="home-top" lazy={false} />
@@ -125,11 +125,29 @@ describe("Adsterra advertising integration", () => {
       </>,
     );
 
-    const iframes = document.querySelectorAll("iframe");
-    expect(iframes).toHaveLength(2);
-    expect(iframes[0].getAttribute("srcdoc")).toContain("3d62764ba127f98cd6a1597cbfcafb33");
-    expect(iframes[1].getAttribute("srcdoc")).toContain("e442f8ecdd8395cd90df013e3021463c");
-    expect((window as unknown as { atOptions?: unknown }).atOptions).toBeUndefined();
+    // Wait for first queued banner script to be injected into its slot
+    await new Promise((r) => setTimeout(r, 20));
+    const firstSlot = document.querySelector('[data-adsterra-slot="3d62764ba127f98cd6a1597cbfcafb33"]');
+    const firstScript = firstSlot?.querySelector("script");
+    expect(firstScript).not.toBeNull();
+    expect(firstScript?.getAttribute("data-cfasync")).toBe("false");
+    expect(firstScript?.getAttribute("src")).toBe("https://bauval.org/22/3d62764ba127f98cd6a1597cbfcafb33");
+    expect(window.atOptions?.key).toBe("3d62764ba127f98cd6a1597cbfcafb33");
+
+    // Second banner must wait until first script finishes before overwriting window.atOptions
+    const secondSlot = document.querySelector('[data-adsterra-slot="e442f8ecdd8395cd90df013e3021463c"]');
+    expect(secondSlot?.querySelector("script")).toBeNull();
+
+    // Simulate first script load completing -> second banner initializes cleanly
+    firstScript?.dispatchEvent(new Event("load"));
+    await new Promise((r) => setTimeout(r, 100));
+    const secondScript = secondSlot?.querySelector("script");
+    expect(secondScript).not.toBeNull();
+    expect(secondScript?.getAttribute("data-cfasync")).toBe("false");
+    expect(secondScript?.getAttribute("src")).toBe("https://bauval.org/22/e442f8ecdd8395cd90df013e3021463c");
+    expect(window.atOptions?.key).toBe("e442f8ecdd8395cd90df013e3021463c");
+    secondScript?.dispatchEvent(new Event("load"));
+    await new Promise((r) => setTimeout(r, 80));
   });
 
   it("selects viewport-appropriate banners and hides desktop-only units on mobile", () => {
@@ -153,9 +171,9 @@ describe("Adsterra advertising integration", () => {
         </>,
       );
 
-      const iframes = document.querySelectorAll("iframe");
-      expect(iframes).toHaveLength(1);
-      expect(iframes[0].getAttribute("srcdoc")).toContain("0f8a7df4729040db6e3082a619804218");
+      const mobileSlots = document.querySelectorAll("[data-adsterra-slot]");
+      expect(mobileSlots).toHaveLength(1);
+      expect(mobileSlots[0].getAttribute("data-adsterra-slot")).toBe("0f8a7df4729040db6e3082a619804218");
       unmount();
 
       Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1280 });
@@ -169,9 +187,9 @@ describe("Adsterra advertising integration", () => {
         />,
       );
 
-      const desktopIframes = document.querySelectorAll("iframe");
-      expect(desktopIframes).toHaveLength(1);
-      expect(desktopIframes[0].getAttribute("srcdoc")).toContain("3d62764ba127f98cd6a1597cbfcafb33");
+      const desktopSlots = document.querySelectorAll("[data-adsterra-slot]");
+      expect(desktopSlots).toHaveLength(1);
+      expect(desktopSlots[0].getAttribute("data-adsterra-slot")).toBe("3d62764ba127f98cd6a1597cbfcafb33");
     } finally {
       Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: originalWidth });
     }

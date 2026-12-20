@@ -1,11 +1,33 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   ADSTERRA_BANNERS,
   ADSTERRA_PLACEMENTS,
   type AdsterraBannerId,
   type AdsterraPlacementId,
-  buildAdsterraBannerSrcDoc,
 } from "./adsterraBanners";
+
+declare global {
+  interface Window {
+    atOptions?: {
+      key: string;
+      format: "iframe";
+      height: number;
+      width: number;
+      params: Record<string, never>;
+    };
+  }
+}
+
+/**
+ * Serialized queue so multiple Adsterra banners on the same page initialize
+ * one at a time on the real jctm.org.ng document without ever overwriting
+ * each other's global `window.atOptions`.
+ */
+let bannerInitQueue: Promise<void> = Promise.resolve();
+
+function enqueueBannerInit(task: () => Promise<void>): void {
+  bannerInitQueue = bannerInitQueue.then(task, task);
+}
 
 export interface AdsterraBannerProps {
   unit: AdsterraBannerId;
@@ -18,15 +40,12 @@ export interface AdsterraBannerProps {
 }
 
 /**
- * Isolated Adsterra Banner component.
+ * Adsterra Banner component.
  *
- * Renders the exact supplied Adsterra snippet inside a dedicated `srcDoc`
- * iframe with exact native dimensions so:
- * - Each banner has its own isolated `atOptions` scope.
- * - Multiple banners on the same page never overwrite each other's config.
- * - React re-renders never re-inject or duplicate external scripts.
- * - Container stays strictly bounded (`max-w-full overflow-hidden`) to prevent
- *   horizontal scrolling.
+ * Mounts each supplied Adsterra banner script directly in its DOM slot on the
+ * real `jctm.org.ng` document (preserving real hostname & Referer for Adsterra
+ * verification) while serializing `window.atOptions` initialization through a
+ * strict queue so concurrent banners never collide.
  */
 export const AdsterraBanner = memo(function AdsterraBanner({
   unit,
@@ -38,8 +57,10 @@ export const AdsterraBanner = memo(function AdsterraBanner({
   const config = ADSTERRA_BANNERS[unit];
   const placement = ADSTERRA_PLACEMENTS[placementId];
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const injectedKeyRef = useRef<string | null>(null);
   const [shouldMount, setShouldMount] = useState<boolean>(() => !lazy);
-  const [loaded, setLoaded] = useState(false);
+  const [hasContent, setHasContent] = useState(false);
 
   useEffect(() => {
     if (!lazy || shouldMount) return;
@@ -65,7 +86,67 @@ export const AdsterraBanner = memo(function AdsterraBanner({
     return () => observer.disconnect();
   }, [lazy, shouldMount]);
 
-  const srcDoc = useMemo(() => buildAdsterraBannerSrcDoc(config), [config]);
+  useEffect(() => {
+    if (!shouldMount || !config.enabled || !placement.enabled) return;
+    const slot = slotRef.current;
+    if (!slot) return;
+
+    const instanceToken = `${placementId}:${config.key}`;
+    if (injectedKeyRef.current === instanceToken) return;
+    injectedKeyRef.current = instanceToken;
+
+    let cancelled = false;
+
+    enqueueBannerInit(
+      () =>
+        new Promise<void>((resolve) => {
+          if (cancelled || !slotRef.current || !slotRef.current.isConnected) {
+            resolve();
+            return;
+          }
+
+          const target = slotRef.current;
+          target.innerHTML = "";
+
+          // Set exact Adsterra atOptions immediately before injecting the script
+          window.atOptions = {
+            key: config.key,
+            format: config.format,
+            height: config.height,
+            width: config.width,
+            params: {},
+          };
+
+          const script = document.createElement("script");
+          script.type = "text/javascript";
+          script.setAttribute("data-cfasync", "false");
+          script.src = config.scriptSrc;
+
+          let settled = false;
+          const finish = (loadedOk: boolean) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timer);
+            if (!cancelled && loadedOk) {
+              setHasContent(true);
+            }
+            // Brief yield so Adsterra's synchronous invoke code reads atOptions
+            // before the next queued banner updates window.atOptions.
+            window.setTimeout(resolve, 60);
+          };
+
+          const timer = window.setTimeout(() => finish(false), 5000);
+          script.onload = () => finish(true);
+          script.onerror = () => finish(false);
+
+          target.appendChild(script);
+        }),
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldMount, config, placement.enabled, placementId]);
 
   if (!config.enabled || !placement.enabled) {
     return null;
@@ -84,39 +165,22 @@ export const AdsterraBanner = memo(function AdsterraBanner({
         <div
           className="flex flex-col items-center max-w-full overflow-hidden rounded-xl border border-border/40 bg-card/40 px-1 sm:px-2 py-1.5"
           style={{
-            minHeight: loaded ? config.height + 24 : 0,
-            transition: "min-height 200ms ease",
+            minHeight: hasContent ? config.height + 24 : undefined,
           }}
         >
           <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70 mb-1 select-none">
             Advertisement
           </span>
           <div
+            ref={slotRef}
+            data-adsterra-slot={config.key}
             className="max-w-full overflow-hidden flex items-center justify-center"
-            style={{ width: config.width, height: config.height }}
-          >
-            <iframe
-              key={`${placementId}:${config.key}`}
-              title={`Adsterra ${config.label}`}
-              srcDoc={srcDoc}
-              width={config.width}
-              height={config.height}
-              scrolling="no"
-              frameBorder={0}
-              loading={lazy ? "lazy" : "eager"}
-              referrerPolicy="strict-origin-when-cross-origin"
-              onLoad={() => setLoaded(true)}
-              style={{
-                width: `${config.width}px`,
-                height: `${config.height}px`,
-                maxWidth: "100%",
-                border: 0,
-                display: "block",
-                overflow: "hidden",
-                background: "transparent",
-              }}
-            />
-          </div>
+            style={{
+              width: config.width,
+              minHeight: hasContent ? config.height : 0,
+              maxWidth: "100%",
+            }}
+          />
         </div>
       ) : (
         <div aria-hidden="true" className="h-1 w-full" />
@@ -137,11 +201,11 @@ function getViewportTier(): ViewportTier {
 
 export interface ResponsiveAdsterraBannerProps {
   placementId: AdsterraPlacementId;
-  /** Banner rendered on >= 768px viewports */
+  /** Banner rendered on >= 820px viewports */
   desktopUnit?: AdsterraBannerId;
-  /** Banner rendered on 500px–767px viewports (falls back to mobileUnit if omitted) */
+  /** Banner rendered on 520px–819px viewports (falls back to mobileUnit if omitted) */
   tabletUnit?: AdsterraBannerId;
-  /** Banner rendered on < 500px viewports (omitted = desktop-only placement) */
+  /** Banner rendered on < 520px viewports (omitted = desktop-only placement) */
   mobileUnit?: AdsterraBannerId;
   className?: string;
   lazy?: boolean;
@@ -188,6 +252,7 @@ export function ResponsiveAdsterraBanner({
 
   return (
     <AdsterraBanner
+      key={`${placementId}:${selectedUnit}`}
       unit={selectedUnit}
       placementId={placementId}
       className={className}
