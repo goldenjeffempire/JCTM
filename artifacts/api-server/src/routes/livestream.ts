@@ -624,31 +624,65 @@ async function checkYouTubeLive(): Promise<YouTubeCheckResult> {
   }
 
   try {
-    // ── Step 1: RSS feed (quota-free) ─────────────────────────────────────────
+    // ── Step 1: RSS feed (quota-free) with uploads-playlist fallback (1 unit) ─
     // The YouTube channel Atom feed returns the latest 15 videos without
-    // consuming any YouTube Data API quota at all.  We extract the video IDs
-    // then check their live status in a single videos.list call (1 unit) instead
-    // of a search.list call (100 units each).  This reduces quota burn from
-    // 200 units/poll to 1 unit/poll — a 200× improvement that prevents quota
-    // exhaustion during the Sunday service polling window.
+    // consuming any YouTube Data API quota. However, YouTube's RSS endpoint
+    // occasionally returns HTTP 503. When RSS fails or returns no IDs, fall
+    // back to playlistItems.list on the channel's uploads playlist (UU...)
+    // which costs only 1 quota unit (vs 100 for search.list) and reliably
+    // includes active live broadcasts.
 
-    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${JCTM_CHANNEL_ID}`;
-    const rssRes = await fetchWithRetry(rssUrl);
-    const rssText = rssRes.ok ? await rssRes.text() : "";
+    let candidateVideoIds: string[] = [];
 
-    // Safe regex extraction — the Atom format for this endpoint is stable
-    const rssVideoIds = [...rssText.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>/g)]
-      .map(m => m[1]!.trim())
-      .filter(Boolean)
-      .slice(0, 8); // 8 most-recent is plenty to catch any live/upcoming stream
+    try {
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${JCTM_CHANNEL_ID}`;
+      const rssRes = await fetchWithRetry(rssUrl, 2, 400);
+      if (rssRes.ok) {
+        const rssText = await rssRes.text();
+        candidateVideoIds = [...rssText.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>/g)]
+          .map(m => m[1]!.trim())
+          .filter(Boolean)
+          .slice(0, 8);
+      }
+    } catch {
+      // Fall through to playlistItems.list fallback below
+    }
 
-    if (rssVideoIds.length === 0) {
+    if (candidateVideoIds.length === 0) {
+      const uploadsPlaylistId = JCTM_CHANNEL_ID.startsWith("UC")
+        ? `UU${JCTM_CHANNEL_ID.slice(2)}`
+        : JCTM_CHANNEL_ID;
+      const playlistUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${uploadsPlaylistId}&maxResults=8&key=${apiKey}`;
+      const plRes = await fetchWithRetry(playlistUrl, 2, 500);
+      if (plRes.ok) {
+        const plData = await plRes.json() as {
+          items?: { contentDetails?: { videoId?: string } }[];
+        };
+        candidateVideoIds = (plData.items ?? [])
+          .map(item => item.contentDetails?.videoId?.trim() ?? "")
+          .filter(Boolean)
+          .slice(0, 8);
+      }
+    }
+
+    if (candidateVideoIds.length === 0) {
+      // Preserve last known live state on transient YouTube outages instead of
+      // prematurely dropping an active broadcast.
+      if (youtubeCheckCache?.isLive) {
+        return {
+          isLive: youtubeCheckCache.isLive,
+          isUpcoming: youtubeCheckCache.isUpcoming,
+          title: youtubeCheckCache.title,
+          videoId: youtubeCheckCache.videoId,
+          scheduledStartTime: youtubeCheckCache.scheduledStartTime,
+        };
+      }
       youtubeCheckCache = { ...empty, checkedAt: Date.now() };
       return empty;
     }
 
     // ── Step 2: videos.list (1 quota unit for up to 8 IDs) ───────────────────
-    const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails&id=${rssVideoIds.join(",")}&key=${apiKey}`;
+    const detailUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails&id=${candidateVideoIds.join(",")}&key=${apiKey}`;
     const detailRes = await fetchWithRetry(detailUrl);
 
     if (!detailRes.ok) {
