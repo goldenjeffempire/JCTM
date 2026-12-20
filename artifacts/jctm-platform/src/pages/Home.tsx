@@ -47,6 +47,7 @@ import { GlobalAltar } from "@/components/GlobalAltar";
 import { GeoServiceTimes } from "@/components/GeoServiceTimes";
 import { GeoContentBanner } from "@/components/GeoContentBanner";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { toast } from "sonner";
@@ -4327,8 +4328,14 @@ export default function Home() {
       <HeroSection />
       <CrusadeFeature />
       <EventPopupModal />
-      <div className="container mx-auto px-4 py-4">
-        <AdSlot slot={ADSENSE_SLOTS.homeHero} minHeight={120} className="mx-auto max-w-5xl" lazy={false} />
+      <div className="container mx-auto px-4 py-6">
+        <ResponsiveAdsterraBanner
+          placementId="home-top"
+          desktopUnit="banner728x90"
+          tabletUnit="banner468x60"
+          mobileUnit="banner320x50"
+          lazy={false}
+        />
       </div>
       <TodayStrip />
       <PlatformBar />
@@ -4355,6 +4362,14 @@ export default function Home() {
       <AppDownloadSection />
       <NewcomerSection />
       <ConnectSection />
+      <div className="container mx-auto px-4 py-6">
+        <ResponsiveAdsterraBanner
+          placementId="home-footer-adjacent"
+          desktopUnit="banner728x90"
+          tabletUnit="banner468x60"
+          mobileUnit="banner320x50"
+        />
+      </div>
       <TimelineTeaser />
     </Layout>
   );

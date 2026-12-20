@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { AdSlot, ADSENSE_SLOTS, useAdPageTracker } from "@/components/ads/AdSense";
+import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 import { SEO } from "@/components/SEO";
 import DevotionEmailSubscribe from "@/components/DevotionEmailSubscribe";
@@ -315,8 +316,16 @@ export default function Devotion() {
           </div>
         )}
 
+        <ResponsiveAdsterraBanner
+          placementId="devotion-mid"
+          desktopUnit="banner468x60"
+          tabletUnit="banner468x60"
+          mobileUnit="banner320x50"
+          className="mt-12"
+        />
+
         {/* Static editorial content — always visible without JavaScript */}
-        <section className="mt-16 pt-10 border-t border-border/70 space-y-6">
+        <section className="mt-12 pt-10 border-t border-border/70 space-y-6">
           <h2 className="font-serif text-2xl font-bold text-primary tracking-tight">About the JCTM Daily Devotion</h2>
           <p className="text-[16px] leading-[1.8] text-primary/75 font-medium">
             The JCTM Daily Devotion is a ministry gift from Jesus Christ Temple Ministry — a holiness-preaching, apostolic church founded in Warri, Nigeria by Prophet Amos Evomobor. For years, the devotional tradition of JCTM has been rooted in the conviction that believers must feed daily on the Word of God. As Jesus declared, "Man shall not live by bread alone, but by every word that proceeds from the mouth of God" (Matthew 4:4). The daily devotion brings this tradition into the digital age, ensuring that JCTM's scriptural depth and prophetic anointing reaches believers worldwide — every morning, wherever they are.

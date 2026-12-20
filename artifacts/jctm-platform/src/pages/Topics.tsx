@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { AdSlot, ADSENSE_SLOTS, useAdPageTracker } from "@/components/ads/AdSense";
+import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { Badge } from "@/components/ui/badge";
 import {
   Shield, BookOpen, Globe, Heart, Clock, Droplets,
@@ -163,7 +164,13 @@ export default function Topics() {
             })}
           </motion.div>
 
-          <AdSlot slot={ADSENSE_SLOTS.topicsPage} minHeight={120} className="mx-auto max-w-5xl mb-10" lazy />
+          <ResponsiveAdsterraBanner
+            placementId="topics-mid"
+            desktopUnit="banner468x60"
+            tabletUnit="banner468x60"
+            mobileUnit="banner320x50"
+            className="mx-auto max-w-5xl mb-10"
+          />
 
           {/* Bottom CTA */}
           <motion.div

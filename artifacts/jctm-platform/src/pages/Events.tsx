@@ -5,6 +5,7 @@ import { useListEvents } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout/Layout";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { AdSlot, ADSENSE_SLOTS, useAdPageTracker } from "@/components/ads/AdSense";
+import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { T } from "@/components/T";
@@ -952,7 +953,14 @@ export default function Events() {
           </p>
         </motion.div>
 
-        <AdSlot slot={ADSENSE_SLOTS.eventsPage} minHeight={100} format="horizontal" className="mb-8" />
+        <ResponsiveAdsterraBanner
+          placementId="events-header"
+          desktopUnit="banner728x90"
+          tabletUnit="banner468x60"
+          mobileUnit="banner320x50"
+          className="mb-8"
+          lazy={false}
+        />
 
         <TempleAppCTAStrip
           className="mb-12"

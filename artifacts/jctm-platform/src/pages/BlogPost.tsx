@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { ReactNode, useState, useEffect, useRef, useCallback } from "react";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraBanner, ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -466,12 +467,23 @@ export default function BlogPost() {
 
             <div className="border-t border-border/40 mb-10" />
 
-            <AdSlot slot={ADSENSE_SLOTS.blogPost} minHeight={120} className="mb-10" lazy={false} />
+            <ResponsiveAdsterraBanner
+              placementId="blog-post-header"
+              desktopUnit="banner468x60"
+              tabletUnit="banner468x60"
+              mobileUnit="banner320x50"
+              className="mb-10"
+              lazy={false}
+            />
 
             {/* Article content */}
             <ContentRenderer content={post.content} />
 
-            <AdSlot slot={ADSENSE_SLOTS.blogFeed} minHeight={120} className="mt-12 mb-4" />
+            <AdsterraBanner
+              unit="banner300x250"
+              placementId="blog-post-footer"
+              className="mt-12 mb-4"
+            />
 
             {/* Bottom engagement row */}
             <div className="flex flex-wrap items-center justify-between gap-4 mt-8 p-4 glass-panel rounded-2xl border border-border/40">

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraBanner, ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { AdsterraSmartlink } from "@/components/ads/AdsterraSmartlink";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -512,6 +513,12 @@ export default function Blog() {
               </Link>
             </div>
 
+            {/* Sidebar medium rectangle banner (300x250) */}
+            <AdsterraBanner
+              unit="banner300x250"
+              placementId="blog-sidebar-rect"
+            />
+
             {/* Category browse */}
             <div className="glass-panel rounded-3xl border border-border/50 p-5">
               <div className="flex items-center gap-2 mb-4">
@@ -529,14 +536,13 @@ export default function Blog() {
               </div>
             </div>
 
-            {/* Sidebar ad */}
-            <AdSlot
-              slot={ADSENSE_SLOTS.sermonSidebar}
-              format="rectangle"
-              minHeight={280}
-              lazy={true}
-              label="Blog sidebar advertisement"
-            />
+            {/* Desktop sidebar vertical banner (160x300) — only mounts on desktop */}
+            <div className="hidden xl:flex justify-center">
+              <ResponsiveAdsterraBanner
+                desktopUnit="banner160x300"
+                placementId="blog-sidebar-vertical"
+              />
+            </div>
           </aside>
         </div>
 

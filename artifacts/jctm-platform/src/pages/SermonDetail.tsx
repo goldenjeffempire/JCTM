@@ -20,6 +20,7 @@ import { DualStreamToggle, useStreamQuality, buildYouTubeUrl } from "@/component
 import { LiveChat } from "@/components/LiveChat";
 import { toast } from "sonner";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { AdsterraBanner, ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -612,9 +613,10 @@ export default function SermonDetail() {
                 </div>
               </div>
 
-              <div className="hidden lg:block">
-                <AdSlot slot={ADSENSE_SLOTS.sermonSidebar} minHeight={300} format="rectangle" className="sticky top-24" />
-              </div>
+              <AdsterraBanner
+                unit="banner300x250"
+                placementId="sermon-detail-sidebar-rect"
+              />
 
               {/* Related sermons */}
               <div className="glass-panel rounded-2xl p-4">
@@ -627,6 +629,14 @@ export default function SermonDetail() {
                     </button>
                   </Link>
                 </div>
+              </div>
+
+              {/* Long desktop sidebar skyscraper banner (160x600) — only mounts on desktop */}
+              <div className="hidden lg:flex justify-center sticky top-24">
+                <ResponsiveAdsterraBanner
+                  desktopUnit="banner160x600"
+                  placementId="sermon-detail-sidebar-skyscraper"
+                />
               </div>
 
               {/* YouTube CTA */}

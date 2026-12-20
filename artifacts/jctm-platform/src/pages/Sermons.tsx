@@ -20,6 +20,7 @@ import { Link, useLocation } from "wouter";
 import { DualStreamToggle, useStreamQuality } from "@/components/DualStreamToggle";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { ADSENSE_SLOTS, AdSlot, useAdPageTracker } from "@/components/ads/AdSense";
+import { ResponsiveAdsterraBanner } from "@/components/ads/AdsterraBanner";
 import { safeLocalGetJson, safeLocalSetJson } from "@/lib/utils";
 import { useLivestreamStatus } from "@/hooks/useLivestreamStatus";
 import { useLiveViewerCount } from "@/hooks/useLiveViewerCount";
@@ -731,9 +732,14 @@ export default function Sermons() {
                         }}
                         onClose={() => setPlayingId(null)}
                       />
-                      {(i === 3 || ((i + 1) % 16 === 0 && i < filteredSermons.length - 1)) && (
-                        <div className="md:col-span-2 lg:col-span-3 xl:col-span-4">
-                          <AdSlot slot={ADSENSE_SLOTS.sermonFeed} minHeight={140} className="my-1" />
+                      {i === 3 && (
+                        <div className="md:col-span-2 lg:col-span-3 xl:col-span-4 py-2">
+                          <ResponsiveAdsterraBanner
+                            placementId="sermons-feed"
+                            desktopUnit="banner728x90"
+                            tabletUnit="banner468x60"
+                            mobileUnit="banner320x50"
+                          />
                         </div>
                       )}
                     </Fragment>
